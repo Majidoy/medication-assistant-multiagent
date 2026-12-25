@@ -1,211 +1,344 @@
-# Medication Assistant Multi-Agent System
+# Medication Assistant — Multi-Agent AI System
 
-**Academic Project – Hosei University (Tokyo, Japan)**
-**Date:** December 2025
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Artificial Intelligence](https://img.shields.io/badge/Artificial_Intelligence-412991?style=for-the-badge)
+![YOLOv8](https://img.shields.io/badge/YOLOv8-Computer_Vision-00FFFF?style=for-the-badge)
+![Machine Learning](https://img.shields.io/badge/Machine_Learning-F7931E?style=for-the-badge)
+![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
 
----
+A modular multi-agent artificial intelligence system combining
+data engineering, large language models, information retrieval
+and computer vision.
 
-## 1. Overview
-
-The Medication Assistant Multi-Agent System is an academic artificial intelligence project developed at Hosei University, Graduate School of Computer and Information Sciences (Tokyo, Japan).
-
-The purpose of this project is to design and implement a complete, modular, and interpretable AI pipeline capable of:
-
-* Collecting medication data from the OpenFDA public API.
-* Enriching and restructuring this data using a Large Language Model (LLM).
-* Retrieving relevant medications based on symptom queries using TF-IDF and cosine similarity.
-* Verifying medication images through a YOLOv8 computer vision model.
-* Providing a unified demonstration interface built with Tkinter.
-
-The project is intended exclusively for academic and research purposes.
+Developed as an academic research project at **Hosei University,
+Tokyo, Japan — December 2025**.
 
 ---
 
-## 2. System Architecture
+## Overview
 
-The system is organized into four agents, each responsible for a distinct part of the processing pipeline. This design ensures modularity, clarity, and maintainability.
+The Medication Assistant is an AI research prototype designed
+to explore the integration of multiple artificial intelligence
+techniques within a unified software architecture.
 
-### 2.1 ScrapingAgent
+The system collects pharmaceutical data from a public API,
+enriches it using a Large Language Model (LLM), retrieves
+relevant information based on textual queries and detects
+medication packaging through computer vision.
 
-Retrieves raw medication data from the OpenFDA API (`https://api.fda.gov/drug/label.json`).
-Its responsibilities include:
+Each processing task is handled by a dedicated agent,
+promoting modularity, maintainability and extensibility.
 
-* Handling API pagination to collect approximately 500 medication entries.
-* Normalizing heterogeneous fields such as indications, usage, or warnings.
-* Exporting the data into a structured JSON file (`openfda_500.json`).
+> **Disclaimer:** This project is intended exclusively for
+> academic and research purposes. It is not a medical device
+> or a clinical decision-making system.
 
-This agent manages real-world issues such as missing fields, inconsistent formatting, and API rate limits.
+## Key Features
 
-### 2.2 LLM Enricher Agent
+- Automated pharmaceutical data collection through OpenFDA.
+- Data cleaning, normalization and JSON serialization.
+- LLM-based semantic data enrichment.
+- Information retrieval using TF-IDF and cosine similarity.
+- YOLOv8-based medication packaging detection.
+- Modular multi-agent software architecture.
+- Desktop graphical user interface using Tkinter.
+- Schema validation, retry mechanisms and error handling.
 
-Enhances the scraped dataset using a Large Language Model. The agent extracts:
+## System Architecture
 
-* Symptoms associated with each medication.
-* Clean, standardized descriptions of indications.
-* Semantic tags.
-* High-level categories.
+The architecture consists of four specialized agents and
+a graphical user interface.
 
-To ensure reliability, the agent includes automatic retry logic, schema validation, and fallback structures.
-The output is saved as `enriched_medications.json`.
+```mermaid
+flowchart TD
+    A[OpenFDA API] --> B[Scraping Agent]
+    B --> C[(Raw JSON Dataset)]
+    C --> D[LLM Enrichment Agent]
+    D --> E[(Enriched Dataset)]
+    E --> F[Search Agent]
 
-### 2.3 RAGSearchAgent (TF-IDF and Cosine Similarity)
+    G[User Text Input] --> F
+    H[User Image Input] --> I[Vision Agent - YOLOv8]
 
-Implements a retrieval mechanism similar to RAG but using classical information retrieval techniques.
+    F --> J[Information Retrieval Results]
+    I --> K[Packaging Detection Results]
 
-The process includes:
-
-1. Building a TF-IDF matrix of all enriched medication descriptions.
-2. Transforming the user symptom query into a TF-IDF vector.
-3. Computing cosine similarity between the query vector and each medication vector.
-4. Ranking and returning the most relevant medications.
-
-The method is deterministic, interpretable, and suitable for small datasets.
-
-### 2.4 VisionAgent (YOLOv8)
-
-Uses a YOLOv8s model to detect whether an uploaded image contains a medication box.
-
-Due to dataset limitations, the model was trained with a single class ("drug-name"), meaning it performs binary classification:
-
-* Medication box detected
-* Medication box not detected
-
-It does not distinguish between different medications. This limitation reflects the difficulty of obtaining a multi-class dataset of medication packaging.
-
-Performance summary:
-
-* Precision: 0.67
-* Recall: 0.67
-* mAP50: 0.70
-* mAP50–95: 0.43
-
-These metrics are adequate for binary verification tasks within an academic prototype.
-
----
-
-## 3. Graphical User Interface
-
-The Tkinter GUI integrates all system components. It enables:
-
-* Symptom input for medication recommendation.
-* Image upload for YOLO-based verification.
-
-The GUI provides a practical demonstration of how the multi-agent system functions as a unified application.
-
----
-
-## 4. Project Structure
-
+    J --> L[Tkinter GUI]
+    K --> L
 ```
+
+## Multi-Agent Architecture
+
+### 1. Scraping Agent
+
+Responsible for collecting and preprocessing pharmaceutical
+data from the OpenFDA public API.
+
+Main responsibilities:
+
+- Retrieve approximately 500 medication records.
+- Handle API pagination.
+- Normalize heterogeneous data fields.
+- Process missing or inconsistent information.
+- Export structured data into JSON format.
+
+**Output:** `openfda_500.json`
+
+### 2. LLM Enrichment Agent
+
+Uses a Large Language Model to enrich and restructure
+the collected pharmaceutical dataset.
+
+Main responsibilities:
+
+- Extract symptom-related information.
+- Standardize medication descriptions.
+- Generate semantic tags.
+- Categorize medication information.
+- Validate structured outputs.
+- Handle processing failures through retries and fallbacks.
+
+**Output:** `enriched_medications.json`
+
+### 3. Search Agent
+
+Implements a classical information retrieval pipeline based
+on TF-IDF vectorization and cosine similarity.
+
+Instead of relying exclusively on generative AI, this approach
+provides deterministic and interpretable retrieval results.
+
+Processing pipeline:
+
+1. Build a TF-IDF representation of the enriched dataset.
+2. Transform the user query into a numerical vector.
+3. Compute cosine similarity scores.
+4. Rank and return the most relevant records.
+
+### 4. Vision Agent
+
+Uses a YOLOv8s object detection model to detect medication
+packaging in uploaded images.
+
+Main responsibilities:
+
+- Receive and process user-provided images.
+- Perform object detection inference.
+- Detect the presence of medication packaging.
+- Return detection results to the graphical interface.
+
+Due to dataset limitations, the model was trained using
+a single object class. It does not identify individual
+medications or verify their authenticity.
+
+## Technology Stack
+
+| Category | Technologies |
+|----------|--------------|
+| Programming language | Python |
+| Artificial intelligence | Large Language Models |
+| Machine learning | TF-IDF, Cosine Similarity |
+| Computer vision | YOLOv8s, CNN-based Object Detection |
+| Data collection | OpenFDA REST API |
+| Data processing | JSON, Data Cleaning |
+| Graphical interface | Tkinter |
+| Architecture | Modular Multi-Agent System |
+| Version control | Git, GitHub |
+
+## Computer Vision Model Evaluation
+
+The YOLOv8s model was evaluated using standard object
+detection metrics.
+
+| Metric | Score |
+|--------|-------|
+| Precision | 0.67 |
+| Recall | 0.67 |
+| mAP@50 | 0.70 |
+| mAP@50-95 | 0.43 |
+
+These results represent the experimental performance of
+a single-class medication packaging detection model.
+
+The model is an academic proof of concept and has not
+been clinically validated.
+
+## Project Structure
+
+```text
 medication-assistant-multiagent/
-│
-├── agents/
-│   ├── scraping_agent.py
-│   ├── enrich_agent.py
-│   ├── rag_search_agent.py
-│   └── vision_agent.py
-│
-├── tools/
-│   ├── search_engine.py
-│   └── utils.py
-│
-├── data/
-│   ├── openfda_500.json
-│   └── enriched_medications.json
-│
-├── gui_app.py
-├── requirements.txt
-└── README.md
+├── agents/              # Specialized AI agents
+├── data/                # Raw and enriched datasets
+├── tools/               # Supporting utilities
+├── gui_app.py           # Graphical user interface
+├── main.py              # Main entry point
+├── search_engine.py     # Information retrieval
+├── requirements.txt     # Python dependencies
+├── setup.sh             # Setup script
+├── .gitignore           # Git exclusion rules
+├── LICENSE              # MIT License
+└── README.md            # Project documentation
 ```
 
----
+## Installation
 
-## 5. Installation
+### Prerequisites
 
-### Step 1: Clone the repository
+- Python 3
+- pip
+- Git
+- Internet connection to access external APIs
+- LLM API credentials if required by the enrichment agent
+
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/Majidoy/medication-assistant-multiagent.git
 cd medication-assistant-multiagent
 ```
 
-### Step 2: Create and activate a virtual environment
+### 2. Create a Virtual Environment
 
 ```bash
-python3 -m venv venv
-source venv/bin/activate      # Linux and macOS
-venv\Scripts\activate         # Windows
+python -m venv venv
 ```
 
-### Step 3: Install dependencies
+Activate the virtual environment.
+
+**Linux / macOS:**
+
+```bash
+source venv/bin/activate
+```
+
+**Windows PowerShell:**
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+**Windows Command Prompt:**
+
+```cmd
+venv\Scripts\activate.bat
+```
+
+### 3. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
----
+### 4. Configuration
 
-## 6. Running the System
+Configure the external API credentials required by the
+LLM enrichment agent, if applicable.
 
-### 6.1 Scrape medication data
+Ensure that the required datasets and YOLOv8 model weights
+are available at the paths expected by the application.
+
+Never commit personal API keys or credentials to the repository.
+
+## Usage
+
+### Step 1 — Collect Pharmaceutical Data
 
 ```bash
 python agents/scraping_agent.py
 ```
 
-### 6.2 Enrich the scraped dataset
+This step retrieves pharmaceutical records from OpenFDA
+and generates the raw JSON dataset.
+
+### Step 2 — Enrich the Dataset
 
 ```bash
 python agents/enrich_agent.py
 ```
 
-### 6.3 Test the RAG search engine manually
+This step processes the collected dataset using an LLM
+and generates structured and enriched medication information.
 
-```bash
-python tools/search_engine.py --query "headache fever"
-```
-
-### 6.4 Launch the graphical user interface
+### Step 3 — Launch the Graphical Interface
 
 ```bash
 python gui_app.py
 ```
 
-This launches the full multi-agent system, including symptom-based medication search and image verification through YOLO.
+The graphical interface provides access to:
 
----
+- Text-based information retrieval.
+- Medication packaging image upload.
+- Computer vision detection results.
 
-## 7. Limitations
+## Engineering Challenges
 
-* The YOLO model performs binary detection only, due to the lack of a multi-class medication dataset.
-* The system does not include OCR extraction from medication boxes.
-* Recommendations rely on textual similarity and do not replace professional medical advice.
-* The dataset is dependent on the structure and completeness of OpenFDA entries.
+Several technical challenges were addressed during
+the development of this project:
 
----
+- Processing heterogeneous data from external APIs.
+- Handling missing and inconsistent data.
+- Validating LLM-generated structured outputs.
+- Designing independent and reusable software components.
+- Implementing interpretable information retrieval.
+- Evaluating computer vision model performance.
+- Integrating multiple AI components into a unified application.
 
-## 8. Future Work
+## Limitations
 
-Potential improvements to strengthen the system include:
+- The computer vision model performs single-class object detection.
+- Individual medication identification is not supported.
+- Medication authenticity cannot be verified.
+- Optical Character Recognition (OCR) is not implemented.
+- Retrieval results depend on dataset quality and textual similarity.
+- LLM-generated information may contain inaccuracies.
+- The system has not been clinically validated.
 
-* Building or acquiring a multi-class dataset for medication box detection.
-* Adding OCR capabilities for extracting text from packaging.
-* Incorporating embedding-based retrieval (e.g., Sentence-BERT).
-* Deploying the system as a web application.
-* Expanding the knowledge base with additional medical sources.
+## Future Improvements
 
----
+- [ ] Multi-class medication packaging detection.
+- [ ] OCR-based information extraction.
+- [ ] Semantic search using sentence embeddings.
+- [ ] Integration of a vector database.
+- [ ] Advanced retrieval-augmented generation (RAG).
+- [ ] REST API exposing the AI services.
+- [ ] Web-based graphical interface.
+- [ ] Automated unit and integration testing.
+- [ ] Docker containerization.
+- [ ] CI/CD pipeline.
 
-## 9. Academic Context
+## Academic Context
 
-This project was developed during the Practical Machine Learning course at Hosei University.
-It serves as an applied exploration of multi-agent design, data engineering, information retrieval, and computer vision.
+This project was developed as part of the
+**Practical Machine Learning** course at Hosei University.
 
----
+- **University:** Hosei University
+- **School:** Graduate School of Computer and Information Sciences
+- **Location:** Tokyo, Japan
+- **Year:** 2025
 
-## 10. Repository
+The project explores the practical application of machine
+learning, artificial intelligence, computer vision,
+data engineering and modular software architecture.
 
-Full source code is available at:
+## Author
 
-[https://github.com/Majidoy/medication-assistant-multiagent](https://github.com/Majidoy/medication-assistant-multiagent)
+**Abdelmajid Bouhamdane**
 
+Software & Embedded Systems Engineer
+
+GitHub: [@Majidoy](https://github.com/Majidoy)
+
+## References
+
+- [OpenFDA API](https://open.fda.gov/apis/)
+- [Ultralytics YOLO](https://docs.ultralytics.com/)
+- [Scikit-learn](https://scikit-learn.org/)
+- [Python](https://www.python.org/)
+- [Hosei University](https://www.hosei.ac.jp/english/)
+
+## License
+
+This project is distributed under the MIT License.
+
+See the [LICENSE](LICENSE) file for more information.
